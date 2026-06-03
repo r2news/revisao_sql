@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrador de Banco de Dados — PRONATEC/FIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0a0e1a;
+    --surface:   #111827;
+    --card:      #161d2e;
+    --border:    #1e2d45;
+    --accent:    #00d4ff;
+    --accent2:   #7c3aed;
+    --accent3:   #10b981;
+    --warn:      #f59e0b;
+    --danger:    #ef4444;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --code-bg:   #0d1526;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-code: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ─────────────────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,14,26,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 56px;
+  }
+  .nav-brand {
+    font-family: var(--font-code);
+    font-size: .8rem;
+    color: var(--accent);
+    letter-spacing: .05em;
+  }
+  .nav-links {
+    display: flex; gap: 1.5rem; list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: .8rem; letter-spacing: .04em;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .slide-counter {
+    font-family: var(--font-code);
+    font-size: .75rem;
+    color: var(--muted);
+  }
+
+  /* ── SLIDES ──────────────────────────────────────────────── */
+  .slide {
+    min-height: 100vh;
+    padding: 80px 2rem 3rem;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .slide-inner {
+    width: 100%; max-width: 900px;
+    animation: fadeUp .6s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* slide numbering gutter */
+  .slide::before {
+    content: attr(data-num);
+    position: absolute; left: 1.5rem; top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-code);
+    font-size: 5rem; font-weight: 700;
+    color: rgba(255,255,255,.03);
+    line-height: 1;
+  }
+
+  /* ── HERO ──────────────────────────────────────────────────*/
+  .hero {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,212,255,.08), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 80%, rgba(124,58,237,.1), transparent);
+    text-align: center;
+    flex-direction: column;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(0,212,255,.12);
+    border: 1px solid rgba(0,212,255,.3);
+    color: var(--accent);
+    font-family: var(--font-code);
+    font-size: .72rem;
+    letter-spacing: .12em;
+    padding: .35rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    color: var(--muted); font-size: 1rem; margin-bottom: 2.5rem;
+  }
+  .hero-meta {
+    display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap;
+  }
+  .hero-pill {
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: .5rem 1rem;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .hero-pill span.dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent3);
+    display: inline-block;
+  }
+
+  /* ── SECTION DIVIDERS ──────────────────────────────────────*/
+  .part-divider {
+    background:
+      radial-gradient(ellipse 100% 60% at 50% 50%, rgba(124,58,237,.15), transparent);
+    text-align: center;
+    border-top: 1px solid var(--accent2);
+    border-bottom: 1px solid var(--accent2);
+  }
+  .part-divider .part-label {
+    font-family: var(--font-code);
+    font-size: .75rem;
+    letter-spacing: .2em;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .part-divider h2 {
+    font-family: var(--font-head);
+    font-size: clamp(1.8rem,4vw,2.8rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: .75rem;
+  }
+  .part-divider p {
+    color: var(--muted); max-width: 500px; margin: 0 auto;
+    font-size: .92rem;
+  }
+
+  .break-divider {
+    background:
+      radial-gradient(ellipse 100% 60% at 50% 50%, rgba(245,158,11,.08), transparent);
+    text-align: center;
+    border-top: 1px solid var(--warn);
+    border-bottom: 1px solid var(--warn);
+  }
+  .break-divider .part-label { color: var(--warn); }
+  .break-divider h2 { font-family: var(--font-head); font-size: 2rem; font-weight:800; color:#fff; }
+  .break-divider p { color: var(--muted); font-size:.9rem; margin-top:.5rem; }
+
+  /* ── TYPOGRAPHY ────────────────────────────────────────────*/
+  .slide-label {
+    font-family: var(--font-code);
+    font-size: .7rem;
+    letter-spacing: .15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: .75rem;
+  }
+  h2.slide-title {
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 1rem;
+    line-height: 1.15;
+  }
+  h3 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: .6rem;
+  }
+  p { color: var(--muted); font-size: .92rem; margin-bottom: .75rem; }
+  p strong { color: var(--text); }
+
+  /* ── GRID LAYOUTS ──────────────────────────────────────────*/
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 1.25rem; }
+
+  /* ── CARDS ─────────────────────────────────────────────────*/
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.accent1::before { background: var(--accent); }
+  .card.accent2::before { background: var(--accent2); }
+  .card.accent3::before { background: var(--accent3); }
+  .card.warn::before    { background: var(--warn); }
+  .card.danger::before  { background: var(--danger); }
+
+  .card-icon {
+    font-size: 1.5rem; margin-bottom: .75rem; display: block;
+  }
+  .card h3 { color: var(--text); margin-bottom: .4rem; }
+  .card p  { margin-bottom: 0; font-size: .86rem; }
+
+  /* ── CODE BLOCK ────────────────────────────────────────────*/
+  .code-wrap {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+  .code-header {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,.02);
+  }
+  .code-dots { display: flex; gap: .4rem; }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dots .r { background: #ef4444; }
+  .code-dots .y { background: #f59e0b; }
+  .code-dots .g { background: #10b981; }
+  .code-lang {
+    font-family: var(--font-code);
+    font-size: .68rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    margin-left: auto;
+  }
+  pre {
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    font-family: var(--font-code);
+    font-size: .82rem;
+    line-height: 1.8;
+    color: #a8c7fa;
+  }
+  .kw  { color: #c792ea; }  /* keywords */
+  .fn  { color: #82aaff; }  /* functions */
+  .str { color: #c3e88d; }  /* strings */
+  .num { color: #f78c6c; }  /* numbers */
+  .cm  { color: #546e7a; font-style: italic; }  /* comments */
+  .type{ color: #ffcb6b; }  /* types */
+
+  /* ── TABLE ─────────────────────────────────────────────────*/
+  .tbl-wrap {
+    border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+    margin: 1rem 0;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: rgba(0,212,255,.08); }
+  thead th {
+    padding: .75rem 1rem;
+    text-align: left;
+    font-family: var(--font-code);
+    font-size: .72rem;
+    letter-spacing: .1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  tbody tr { border-top: 1px solid var(--border); }
+  tbody tr:hover { background: rgba(255,255,255,.02); }
+  tbody td {
+    padding: .7rem 1rem;
+    font-size: .85rem;
+    color: var(--text);
+  }
+  tbody td code {
+    font-family: var(--font-code);
+    font-size: .78rem;
+    background: rgba(0,212,255,.1);
+    color: var(--accent);
+    padding: .15rem .45rem;
+    border-radius: 3px;
+  }
+  tbody td.muted { color: var(--muted); }
+
+  /* ── BADGE / TAG ───────────────────────────────────────────*/
+  .badge {
+    display: inline-block;
+    font-family: var(--font-code);
+    font-size: .68rem;
+    letter-spacing: .08em;
+    padding: .2rem .6rem;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .badge-blue  { background: rgba(0,212,255,.15); color: var(--accent); border:1px solid rgba(0,212,255,.3);}
+  .badge-green { background: rgba(16,185,129,.15); color: var(--accent3);border:1px solid rgba(16,185,129,.3);}
+  .badge-warn  { background: rgba(245,158,11,.15);  color: var(--warn);  border:1px solid rgba(245,158,11,.3);}
+  .badge-red   { background: rgba(239,68,68,.15);   color: var(--danger);border:1px solid rgba(239,68,68,.3);}
+
+  /* ── CALLOUT ───────────────────────────────────────────────*/
+  .callout {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+    font-size: .88rem;
+  }
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+  .callout.info  { background:rgba(0,212,255,.08); border:1px solid rgba(0,212,255,.25); }
+  .callout.warn  { background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);}
+  .callout.danger{ background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.25); }
+  .callout.ok    { background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);}
+  .callout .body { color: var(--text); }
+  .callout .body strong { color: #fff; }
+
+  /* ── COMPARE (good/bad) ────────────────────────────────────*/
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .compare .side { border-radius: 8px; overflow: hidden; }
+  .compare .side-head {
+    padding: .5rem 1rem;
+    font-family: var(--font-code);
+    font-size: .7rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .good .side-head { background:rgba(16,185,129,.18); color: var(--accent3); }
+  .bad  .side-head { background:rgba(239,68,68,.18);  color: var(--danger); }
+  .good .code-wrap { border-color: rgba(16,185,129,.3); margin:0; border-radius: 0 0 8px 8px; border-top:none; }
+  .bad  .code-wrap { border-color: rgba(239,68,68,.3);  margin:0; border-radius: 0 0 8px 8px; border-top:none; }
+
+  /* ── TIMELINE / STEPS ──────────────────────────────────────*/
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step  { display: flex; gap: 1rem; }
+  .step-line { display: flex; flex-direction: column; align-items: center; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-family: var(--font-code);
+    font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-connector {
+    width: 2px; flex: 1; min-height: 20px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+  .step-body { padding-bottom: 1.25rem; padding-top: .2rem; }
+  .step-body h3 { font-size: .95rem; margin-bottom: .25rem; }
+  .step-body p  { font-size: .83rem; margin-bottom: 0; }
+
+  /* ── AGENDA ────────────────────────────────────────────────*/
+  .agenda { display: flex; flex-direction: column; gap: .6rem; }
+  .agenda-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: .7rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .agenda-time {
+    font-family: var(--font-code);
+    font-size: .7rem;
+    color: var(--accent);
+    min-width: 90px;
+  }
+  .agenda-topic { font-size: .88rem; color: var(--text); }
+  .agenda-item.break {
+    border-color: var(--warn);
+    background: rgba(245,158,11,.06);
+  }
+  .agenda-item.break .agenda-time { color: var(--warn); }
+
+  /* ── QUIZ ─────────────────────────────────────────────────*/
+  .quiz-list { display: flex; flex-direction: column; gap: .75rem; }
+  .quiz-q {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: .9rem 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: .88rem;
+    color: var(--text);
+  }
+  .quiz-n {
+    font-family: var(--font-code);
+    font-size: .72rem;
+    color: var(--accent);
+    min-width: 28px;
+    padding-top: .08rem;
+  }
+
+  /* ── FOOTER ────────────────────────────────────────────────*/
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: .78rem;
+    color: var(--muted);
+    font-family: var(--font-code);
+  }
+  footer strong { color: var(--accent); }
+
+  /* ── RESPONSIVE ────────────────────────────────────────────*/
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .compare { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+    .slide::before { display: none; }
+  }
+
+  /* ── SCROLLBAR ─────────────────────────────────────────────*/
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── PROGRESS BAR ──────────────────────────────────────────*/
+  #progress {
+    position: fixed; top: 56px; left: 0; right: 0; height: 2px;
+    background: var(--border); z-index: 99;
+  }
+  #progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 0; transition: width .1s;
+  }
+
+  .inline-code {
+    font-family: var(--font-code);
+    font-size: .82em;
+    background: rgba(0,212,255,.1);
+    color: var(--accent);
+    padding: .1rem .4rem;
+    border-radius: 3px;
+  }
+
+  .highlight-row td:first-child {
+    border-left: 2px solid var(--accent);
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; align-items: start; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">▸ PRONATEC/FIC — DBA</div>
+  <ul class="nav-links">
+    <li><a href="#agenda">Agenda</a></li>
+    <li><a href="#parte1">Parte I</a></li>
+    <li><a href="#intervalo">Intervalo</a></li>
+    <li><a href="#parte2">Parte II</a></li>
+    <li><a href="#exercicio">Exercício</a></li>
+  </ul>
+  <div class="slide-counter" id="slideInfo">⬇ role para avançar</div>
+</nav>
+
+<!-- PROGRESS -->
+<div id="progress"><div id="progress-bar"></div></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 1 — HERO
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide hero" data-num="01" id="inicio">
+  <div class="slide-inner" style="max-width:800px;">
+    <div class="hero-tag">PRONATEC / FIC &nbsp;·&nbsp; Aula de Revisão</div>
+    <h1>Administrador<br>de Banco de Dados</h1>
+    <p class="hero-sub">Tipos de Dados &amp; Comandos SQL Básicos no MySQL — 2 horas / 2 partes</p>
+    <div class="hero-meta">
+      <div class="hero-pill"><span class="dot"></span> 2 aulas de 1 hora</div>
+      <div class="hero-pill"><span class="dot" style="background:var(--accent)"></span> MySQL Workbench</div>
+      <div class="hero-pill"><span class="dot" style="background:var(--accent2)"></span> Prática + Teoria</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 2 — AGENDA
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="02" id="agenda">
+  <div class="slide-inner">
+    <div class="slide-label">Visão Geral</div>
+    <h2 class="slide-title">O que vamos aprender hoje?</h2>
+    <div class="agenda">
+      <div class="agenda-item">
+        <span class="agenda-time">0h00 – 0h05</span>
+        <span class="agenda-topic">☑ Apresentação e contextualização</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">0h05 – 0h15</span>
+        <span class="agenda-topic">📦 O que são tipos de dados e por que existem</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">0h15 – 0h30</span>
+        <span class="agenda-topic">🔤 Tipos textuais: CHAR, VARCHAR e TEXT</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">0h30 – 0h42</span>
+        <span class="agenda-topic">🔢 Tipos numéricos: INT, FLOAT, DOUBLE e DECIMAL</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">0h42 – 0h52</span>
+        <span class="agenda-topic">📅 Tipos de data, hora e lógico</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">0h52 – 1h00</span>
+        <span class="agenda-topic">🧠 Revisão rápida da Parte I</span>
+      </div>
+      <div class="agenda-item break">
+        <span class="agenda-time">1h00 – 1h10</span>
+        <span class="agenda-topic">☕ INTERVALO</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">1h10 – 1h20</span>
+        <span class="agenda-topic">🏗 Criando banco de dados e tabela no MySQL</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">1h20 – 1h35</span>
+        <span class="agenda-topic">➕ INSERT e SELECT: inserindo e consultando dados</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">1h35 – 1h45</span>
+        <span class="agenda-topic">🔍 Filtros com WHERE e ordenação</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">1h45 – 1h55</span>
+        <span class="agenda-topic">✏ UPDATE e DELETE com segurança</span>
+      </div>
+      <div class="agenda-item">
+        <span class="agenda-time">1h55 – 2h00</span>
+        <span class="agenda-topic">🎓 Exercício prático + fechamento</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     PARTE I — DIVIDER
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide part-divider" data-num="" id="parte1">
+  <div class="slide-inner" style="text-align:center;">
+    <div class="part-label">Parte I · 0h00 – 1h00</div>
+    <h2>Tipos de Dados no MySQL</h2>
+    <p>Entender os tipos corretos é a base de um banco bem estruturado.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 3 — POR QUE TIPOS EXISTEM
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="03">
+  <div class="slide-inner">
+    <div class="slide-label">Conceito Fundamental</div>
+    <h2 class="slide-title">Por que cada coluna precisa de um tipo?</h2>
+    <div class="two-col">
+      <div>
+        <p>Imagine uma caixa de correio. Você não colocaria uma carta dentro de uma caixa feita para guardar chaves. Da mesma forma, o banco de dados precisa saber o <strong>formato exato</strong> de cada informação que vai receber.</p>
+        <p>Definir o tipo correto garante:</p>
+        <div class="card accent3" style="margin-top:.75rem;">
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:.5rem;">
+            <li>✅ <strong>Armazenamento eficiente</strong> (ocupa só o espaço necessário)</li>
+            <li>✅ <strong>Validação automática</strong> (impede número no campo de nome)</li>
+            <li>✅ <strong>Cálculos corretos</strong> (somar salários requer número, não texto)</li>
+            <li>✅ <strong>Ordenação e filtros</strong> funcionam como esperado</li>
+          </ul>
+        </div>
+        <div class="callout warn" style="margin-top:.75rem;">
+          <span class="callout-icon">⚠</span>
+          <div class="body"><strong>Erro comum:</strong> criar todos os campos como <code style="font-family:var(--font-code);font-size:.8em;">VARCHAR</code>. Isso permite cadastrar "mil reais" no campo salário e nunca encontrar o erro — até o dia em que o sistema vai ao ar.</div>
+        </div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span class="code-lang">SQL — exemplo correto</span>
+        </div>
+        <pre><span class="cm">-- ✅ Tipos corretos para cada coluna</span>
+<span class="kw">CREATE TABLE</span> pessoa (
+  nome      <span class="type">VARCHAR</span>(<span class="num">100</span>), <span class="cm">-- texto variável</span>
+  idade     <span class="type">INT</span>,         <span class="cm">-- número inteiro</span>
+  salario   <span class="type">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),<span class="cm">-- valor exato</span>
+  nascimento<span class="type">DATE</span>,        <span class="cm">-- data</span>
+  ativo     <span class="type">BOOLEAN</span>      <span class="cm">-- verdadeiro/falso</span>
+);
+
+<span class="cm">-- ❌ Errado: tudo como texto</span>
+<span class="kw">CREATE TABLE</span> pessoa_errada (
+  nome      <span class="type">VARCHAR</span>(<span class="num">100</span>),
+  idade     <span class="type">VARCHAR</span>(<span class="num">10</span>),  <span class="cm">-- problema!</span>
+  salario   <span class="type">VARCHAR</span>(<span class="num">20</span>),  <span class="cm">-- impossível somar</span>
+  nascimento<span class="type">VARCHAR</span>(<span class="num">20</span>)   <span class="cm">-- ordenação errada</span>
+);</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 4 — CHAR vs VARCHAR
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="04">
+  <div class="slide-inner">
+    <div class="slide-label">Tipos Textuais</div>
+    <h2 class="slide-title">CHAR vs VARCHAR — qual a diferença real?</h2>
+
+    <div class="grid-2" style="margin-bottom:1rem;">
+      <div class="card accent1">
+        <span class="card-icon">📦</span>
+        <h3><span class="inline-code">CHAR(n)</span> — Tamanho fixo</h3>
+        <p>Reserva <em>sempre</em> o mesmo espaço, independente do valor. Se você define <code style="font-family:var(--font-code);font-size:.8em;color:var(--accent)">CHAR(2)</code> e grava "MG", ocupa 2 bytes. Se grava "SP", ocupa 2 bytes.</p>
+        <p style="margin-top:.5rem;">Use quando o conteúdo <strong>sempre tem o mesmo tamanho</strong>: sigla de estado, sexo (M/F), código fixo.</p>
+      </div>
+      <div class="card accent2">
+        <span class="card-icon">📝</span>
+        <h3><span class="inline-code">VARCHAR(n)</span> — Tamanho variável</h3>
+        <p>Usa apenas o espaço necessário para o valor + 1 byte de controle. Se você define <code style="font-family:var(--font-code);font-size:.8em;color:var(--accent2)">VARCHAR(100)</code> e grava "Ana", ocupa só 4 bytes.</p>
+        <p style="margin-top:.5rem;">Use quando o conteúdo <strong>varia de tamanho</strong>: nome, e-mail, endereço.</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Campo</th><th>Tipo adequado</th><th>Por quê?</th></tr></thead>
+        <tbody>
+          <tr><td><code>uf</code></td><td><code>CHAR(2)</code></td><td class="muted">Sigla sempre tem 2 letras: MG, SP, RJ</td></tr>
+          <tr><td><code>sexo</code></td><td><code>CHAR(1)</code></td><td class="muted">Sempre 1 caractere: M ou F</td></tr>
+          <tr><td><code>nome</code></td><td><code>VARCHAR(100)</code></td><td class="muted">Varia: "Ana" ou "Bartholomeu Santos de Oliveira"</td></tr>
+          <tr><td><code>email</code></td><td><code>VARCHAR(150)</code></td><td class="muted">E-mails têm tamanhos imprevisíveis</td></tr>
+          <tr><td><code>cep</code></td><td><code>CHAR(8)</code></td><td class="muted">CEP sempre tem 8 dígitos: 30140-071</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">💡</span>
+      <div class="body"><strong>Dica prática:</strong> espaço entre palavras conta como caractere. "Ana Maria" tem <strong>9 caracteres</strong> (A-n-a-espaço-M-a-r-i-a). Letras acentuadas como ã, ç, é também contam como caracteres mas podem ocupar mais bytes dependendo da codificação do banco.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 5 — TEXT + demo
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="05">
+  <div class="slide-inner">
+    <div class="slide-label">Tipos Textuais</div>
+    <h2 class="slide-title">TEXT — para conteúdos longos</h2>
+    <div class="two-col">
+      <div>
+        <p>O tipo <span class="inline-code">TEXT</span> é como uma folha em branco sem limite definido. Use para informações que podem ser muito longas e que você não consegue prever o tamanho máximo.</p>
+        <div class="card accent3" style="margin-top:.75rem;">
+          <h3>Quando usar TEXT?</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:.4rem; margin-top:.5rem;">
+            <li>📄 Descrição detalhada de produto</li>
+            <li>💬 Comentários de usuários</li>
+            <li>📋 Observações de atendimento</li>
+            <li>📜 Textos de artigos ou relatórios</li>
+            <li>🗒 Notas livres sem tamanho definido</li>
+          </ul>
+        </div>
+        <div class="callout warn" style="margin-top:.75rem;">
+          <span class="callout-icon">⚠</span>
+          <div class="body"><strong>Atenção:</strong> não use TEXT para campos curtos e previsíveis. Para nome, e-mail e endereço, prefira <code style="font-family:var(--font-code);font-size:.82em;">VARCHAR</code>. TEXT tem limitações em índices e pode ser mais lento em buscas.</div>
+        </div>
+      </div>
+      <div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+            <span class="code-lang">SQL</span>
+          </div>
+          <pre><span class="cm">-- Exemplo de tabela de produtos</span>
+<span class="kw">CREATE TABLE</span> produto (
+  id      <span class="type">INT</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  titulo  <span class="type">VARCHAR</span>(<span class="num">150</span>), <span class="cm">-- curto e previsível</span>
+  resumo  <span class="type">VARCHAR</span>(<span class="num">300</span>), <span class="cm">-- um parágrafo</span>
+  descricao <span class="type">TEXT</span>       <span class="cm">-- conteúdo longo</span>
+);</pre>
+        </div>
+        <div class="code-wrap" style="margin-top:1rem;">
+          <div class="code-header">
+            <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+            <span class="code-lang">SQL — contando caracteres e bytes</span>
+          </div>
+          <pre><span class="cm">-- Demonstrar no MySQL:</span>
+<span class="kw">SELECT</span>
+  <span class="fn">CHAR_LENGTH</span>(<span class="str">'Ana Maria'</span>) <span class="kw">AS</span> caracteres,
+  <span class="fn">LENGTH</span>(<span class="str">'Ana Maria'</span>)      <span class="kw">AS</span> bytes;
+<span class="cm">-- Resultado: 9 caracteres, 9 bytes</span>
+
+<span class="kw">SELECT</span>
+  <span class="fn">CHAR_LENGTH</span>(<span class="str">'João'</span>) <span class="kw">AS</span> caracteres,
+  <span class="fn">LENGTH</span>(<span class="str">'João'</span>)      <span class="kw">AS</span> bytes;
+<span class="cm">-- Resultado: 4 caracteres, 5 bytes (utf8mb4)</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 6 — NUMÉRICOS
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="06">
+  <div class="slide-inner">
+    <div class="slide-label">Tipos Numéricos</div>
+    <h2 class="slide-title">INT, FLOAT, DOUBLE e DECIMAL — quando usar cada um?</h2>
+
+    <div class="grid-2" style="margin-bottom:1rem;">
+      <div class="card accent1">
+        <span class="card-icon">🔢</span>
+        <h3><span class="inline-code">INT</span> — Inteiro</h3>
+        <p>Números sem casas decimais. Perfeito para contagens, idades, anos, identificadores e quantidades. Vai de −2 bilhões a +2 bilhões.</p>
+        <p style="margin-top:.4rem; font-size:.8rem;"><em>Exemplos: 20, 2024, 1, 150000</em></p>
+      </div>
+      <div class="card accent2">
+        <span class="card-icon">⚖</span>
+        <h3><span class="inline-code">DECIMAL(p,s)</span> — Exato</h3>
+        <p>Valor decimal com precisão garantida. <em>p</em> = total de dígitos, <em>s</em> = casas decimais. <strong>Sempre use para dinheiro.</strong></p>
+        <p style="margin-top:.4rem; font-size:.8rem;"><em>Exemplos: 4500.00, 0.99, 12999.90</em></p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1rem;">
+      <div class="card warn">
+        <span class="card-icon">📐</span>
+        <h3><span class="inline-code">FLOAT</span> — Aproximado</h3>
+        <p>Decimal aproximado. Bom para medições científicas onde um pequeno erro é tolerável. <strong>Nunca use para salário ou preço.</strong></p>
+        <p style="margin-top:.4rem; font-size:.8rem;"><em>Exemplos: 1.72, 65.5, 36.6</em></p>
+      </div>
+      <div class="card accent3">
+        <span class="card-icon">🔬</span>
+        <h3><span class="inline-code">DOUBLE</span> — Mais preciso</h3>
+        <p>Como o FLOAT, mas com maior precisão. Usado em cálculos científicos e engenharia onde FLOAT não é suficiente.</p>
+        <p style="margin-top:.4rem; font-size:.8rem;"><em>Exemplos: distância, coordenadas GPS</em></p>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <span class="callout-icon">🚨</span>
+      <div class="body"><strong>Por que não usar FLOAT para dinheiro?</strong> Por causa do erro de ponto flutuante. <code style="font-family:var(--font-code);font-size:.82em;">0.1 + 0.2</code> em ponto flutuante pode resultar em <code style="font-family:var(--font-code);font-size:.82em;">0.30000000000000004</code>. Isso causa inconsistências em relatórios financeiros. Use <strong>DECIMAL(10,2)</strong> para qualquer valor monetário.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 7 — DATAS E BOOLEAN
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="07">
+  <div class="slide-inner">
+    <div class="slide-label">Tipos de Data e Lógico</div>
+    <h2 class="slide-title">DATE, DATETIME, TIMESTAMP e BOOLEAN</h2>
+
+    <div class="tbl-wrap" style="margin-bottom:1rem;">
+      <table>
+        <thead><tr><th>Tipo</th><th>O que armazena</th><th>Formato</th><th>Exemplo de uso</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>DATE</code></td>
+            <td class="muted">Somente data</td>
+            <td class="muted">YYYY-MM-DD</td>
+            <td class="muted">data_nascimento, data_admissao</td>
+          </tr>
+          <tr>
+            <td><code>TIME</code></td>
+            <td class="muted">Somente hora</td>
+            <td class="muted">HH:MM:SS</td>
+            <td class="muted">hora_entrada, hora_saida</td>
+          </tr>
+          <tr class="highlight-row">
+            <td><code>DATETIME</code></td>
+            <td class="muted">Data + hora</td>
+            <td class="muted">YYYY-MM-DD HH:MM:SS</td>
+            <td class="muted">data_pedido, data_cadastro</td>
+          </tr>
+          <tr>
+            <td><code>TIMESTAMP</code></td>
+            <td class="muted">Data + hora automática</td>
+            <td class="muted">YYYY-MM-DD HH:MM:SS</td>
+            <td class="muted">criado_em, atualizado_em</td>
+          </tr>
+          <tr>
+            <td><code>BOOLEAN</code></td>
+            <td class="muted">Verdadeiro ou Falso</td>
+            <td class="muted">TRUE (1) / FALSE (0)</td>
+            <td class="muted">ativo, aprovado, bloqueado</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">SQL — exemplos reais</span>
+      </div>
+      <pre><span class="cm">-- Aluno com data de nascimento e matrícula automática</span>
+<span class="kw">CREATE TABLE</span> aluno (
+  id              <span class="type">INT</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  nome            <span class="type">VARCHAR</span>(<span class="num">100</span>),
+  data_nascimento <span class="type">DATE</span>,          <span class="cm">-- ex: 2000-05-20</span>
+  matriculado_em  <span class="type">TIMESTAMP</span> <span class="kw">DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>,
+  ativo           <span class="type">BOOLEAN</span> <span class="kw">DEFAULT</span> <span class="kw">TRUE</span>
+);
+
+<span class="cm">-- Inserindo um aluno</span>
+<span class="kw">INSERT INTO</span> aluno (nome, data_nascimento)
+<span class="kw">VALUES</span> (<span class="str">'Carlos Lima'</span>, <span class="str">'2000-05-20'</span>);
+<span class="cm">-- O sistema preenche matriculado_em e ativo automaticamente</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 8 — REVISÃO PARTE 1
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="08">
+  <div class="slide-inner">
+    <div class="slide-label">Revisão — Parte I</div>
+    <h2 class="slide-title">Quiz rápido antes do intervalo</h2>
+    <p style="margin-bottom:1rem;">Responda mentalmente. O professor confirma em seguida.</p>
+    <div class="quiz-list">
+      <div class="quiz-q"><span class="quiz-n">01</span><span>Qual a diferença entre <span class="inline-code">CHAR</span> e <span class="inline-code">VARCHAR</span>?</span></div>
+      <div class="quiz-q"><span class="quiz-n">02</span><span>Quando devo usar <span class="inline-code">CHAR(2)</span>? Dê um exemplo real.</span></div>
+      <div class="quiz-q"><span class="quiz-n">03</span><span>Nome de pessoa: <span class="inline-code">CHAR</span> ou <span class="inline-code">VARCHAR</span>?</span></div>
+      <div class="quiz-q"><span class="quiz-n">04</span><span>O espaço entre "Ana" e "Maria" conta como caractere?</span></div>
+      <div class="quiz-q"><span class="quiz-n">05</span><span>Acentos e caracteres especiais podem ocupar mais bytes?</span></div>
+      <div class="quiz-q"><span class="quiz-n">06</span><span>Para guardar a idade de uma pessoa: <span class="inline-code">INT</span> ou <span class="inline-code">VARCHAR</span>?</span></div>
+      <div class="quiz-q"><span class="quiz-n">07</span><span>Para guardar salário: <span class="inline-code">FLOAT</span> ou <span class="inline-code">DECIMAL</span>? Por quê?</span></div>
+      <div class="quiz-q"><span class="quiz-n">08</span><span>Para registrar se um usuário está ativo: qual tipo usar?</span></div>
+      <div class="quiz-q"><span class="quiz-n">09</span><span>Para data de nascimento: <span class="inline-code">VARCHAR</span> ou <span class="inline-code">DATE</span>? Qual a vantagem do tipo correto?</span></div>
+      <div class="quiz-q"><span class="quiz-n">10</span><span>Por que não devemos criar todos os campos como texto?</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     INTERVALO
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide break-divider" data-num="" id="intervalo">
+  <div class="slide-inner" style="text-align:center;">
+    <div class="part-label">Pausa</div>
+    <h2>☕ Intervalo — 10 minutos</h2>
+    <p>Retornamos em seguida para a prática no MySQL.</p>
+    <p style="margin-top:.5rem; font-size:.8rem;">Abra o MySQL Workbench e deixe o ambiente pronto para digitarmos juntos.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     PARTE II — DIVIDER
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide part-divider" data-num="" id="parte2" style="border-top-color:var(--accent3);border-bottom-color:var(--accent3);">
+  <div class="slide-inner" style="text-align:center;">
+    <div class="part-label" style="color:var(--accent3);">Parte II · 1h10 – 2h00</div>
+    <h2>Prática SQL no MySQL</h2>
+    <p>Criar banco, tabela, inserir, consultar, atualizar e excluir dados com segurança.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 9 — CREATE DATABASE + TABLE
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="09">
+  <div class="slide-inner">
+    <div class="slide-label">Prática SQL</div>
+    <h2 class="slide-title">Criando o banco e a primeira tabela</h2>
+    <div class="two-col">
+      <div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-line"><div class="step-num">1</div><div class="step-connector"></div></div>
+            <div class="step-body">
+              <h3>Criar o banco de dados</h3>
+              <p>É o "armário" onde todas as tabelas serão guardadas.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-line"><div class="step-num">2</div><div class="step-connector"></div></div>
+            <div class="step-body">
+              <h3>Selecionar o banco</h3>
+              <p>Diz ao MySQL "trabalhe dentro deste armário". Sem isso, o banco não sabe onde criar a tabela.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-line"><div class="step-num">3</div><div class="step-connector"></div></div>
+            <div class="step-body">
+              <h3>Criar a tabela</h3>
+              <p>Define a estrutura: quais colunas existem e que tipo de dado cada uma aceita.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-line"><div class="step-num">4</div></div>
+            <div class="step-body">
+              <h3>Verificar a estrutura</h3>
+              <p>Confirmar que tudo foi criado corretamente antes de inserir dados.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+            <span class="code-lang">MySQL Workbench</span>
+          </div>
+          <pre><span class="cm">-- 1. Criar o banco de dados</span>
+<span class="kw">CREATE DATABASE</span> escola_db;
+
+<span class="cm">-- 2. Selecionar o banco</span>
+<span class="kw">USE</span> escola_db;
+
+<span class="cm">-- 3. Criar a tabela de alunos</span>
+<span class="kw">CREATE TABLE</span> alunos (
+  id          <span class="type">INT</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  nome        <span class="type">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+  email       <span class="type">VARCHAR</span>(<span class="num">150</span>),
+  idade       <span class="type">INT</span>,
+  sexo        <span class="type">CHAR</span>(<span class="num">1</span>),
+  cidade      <span class="type">VARCHAR</span>(<span class="num">80</span>),
+  nota_final  <span class="type">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),
+  ativo       <span class="type">BOOLEAN</span> <span class="kw">DEFAULT</span> <span class="kw">TRUE</span>,
+  data_cadastro <span class="type">DATETIME</span> <span class="kw">DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>
+);
+
+<span class="cm">-- 4. Verificar a estrutura criada</span>
+<span class="fn">DESCRIBE</span> alunos;</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 10 — INSERT + SELECT
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="10">
+  <div class="slide-inner">
+    <div class="slide-label">Inserindo e Consultando</div>
+    <h2 class="slide-title">INSERT INTO e SELECT — populando e lendo a tabela</h2>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">SQL — Inserindo alunos</span>
+      </div>
+      <pre><span class="cm">-- Inserindo um aluno por vez</span>
+<span class="kw">INSERT INTO</span> alunos (nome, email, idade, sexo, cidade, nota_final)
+<span class="kw">VALUES</span> (<span class="str">'Ana Souza'</span>, <span class="str">'ana@email.com'</span>, <span class="num">20</span>, <span class="str">'F'</span>, <span class="str">'Belo Horizonte'</span>, <span class="num">8.50</span>);
+
+<span class="cm">-- Inserindo vários alunos de uma só vez (mais eficiente)</span>
+<span class="kw">INSERT INTO</span> alunos (nome, email, idade, sexo, cidade, nota_final)
+<span class="kw">VALUES</span>
+  (<span class="str">'Carlos Lima'</span>,    <span class="str">'carlos@email.com'</span>,   <span class="num">23</span>, <span class="str">'M'</span>, <span class="str">'Contagem'</span>,       <span class="num">7.80</span>),
+  (<span class="str">'Mariana Alves'</span>,  <span class="str">'mariana@email.com'</span>,  <span class="num">19</span>, <span class="str">'F'</span>, <span class="str">'Ibirité'</span>,        <span class="num">9.20</span>),
+  (<span class="str">'João Pereira'</span>,   <span class="str">'joao@email.com'</span>,     <span class="num">25</span>, <span class="str">'M'</span>, <span class="str">'Betim'</span>,          <span class="num">6.75</span>),
+  (<span class="str">'Fernanda Costa'</span>, <span class="str">'fernanda@email.com'</span>, <span class="num">22</span>, <span class="str">'F'</span>, <span class="str">'Belo Horizonte'</span>, <span class="num">8.90</span>);</pre>
+    </div>
+
+    <div class="grid-2" style="margin-top:1rem;">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span class="code-lang">SELECT — consultando</span>
+        </div>
+        <pre><span class="cm">-- Todos os dados</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos;
+
+<span class="cm">-- Colunas específicas</span>
+<span class="kw">SELECT</span> nome, idade, cidade
+<span class="kw">FROM</span> alunos;
+
+<span class="cm">-- Com apelidos (alias)</span>
+<span class="kw">SELECT</span>
+  nome       <span class="kw">AS</span> <span class="str">"Nome do Aluno"</span>,
+  nota_final <span class="kw">AS</span> <span class="str">"Nota"</span>
+<span class="kw">FROM</span> alunos;
+
+<span class="cm">-- Ordenar por nota (maior primeiro)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">ORDER BY</span> nota_final <span class="kw">DESC</span>;</pre>
+      </div>
+      <div class="callout info" style="align-self:start; margin:0;">
+        <span class="callout-icon">💡</span>
+        <div class="body">
+          <strong>Boas práticas:</strong><br><br>
+          • <code style="font-family:var(--font-code);font-size:.8em;">SELECT *</code> é útil para explorar, mas em sistemas reais prefira especificar as colunas — evita trafegar dados desnecessários.<br><br>
+          • Sempre verifique os dados inseridos logo após o INSERT para confirmar que estão corretos.<br><br>
+          • O campo <code style="font-family:var(--font-code);font-size:.8em;">id</code> é preenchido automaticamente pelo <code style="font-family:var(--font-code);font-size:.8em;">AUTO_INCREMENT</code>.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 11 — WHERE
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="11">
+  <div class="slide-inner">
+    <div class="slide-label">Filtrando Dados</div>
+    <h2 class="slide-title">WHERE — pesquisar com precisão</h2>
+    <p style="margin-bottom:1rem;">O <span class="inline-code">WHERE</span> é como o filtro de uma planilha: você só vê o que importa para você.</p>
+
+    <div class="grid-2">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span class="code-lang">Comparações simples</span>
+        </div>
+        <pre><span class="cm">-- Alunos de Belo Horizonte</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> cidade = <span class="str">'Belo Horizonte'</span>;
+
+<span class="cm">-- Alunos com 21 anos ou mais</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> idade >= <span class="num">21</span>;
+
+<span class="cm">-- Nota acima de 8 em BH</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> cidade = <span class="str">'Belo Horizonte'</span>
+  <span class="kw">AND</span> nota_final >= <span class="num">8.00</span>;
+
+<span class="cm">-- BH ou Contagem</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> cidade = <span class="str">'Belo Horizonte'</span>
+   <span class="kw">OR</span> cidade = <span class="str">'Contagem'</span>;</pre>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span class="code-lang">Filtros avançados</span>
+        </div>
+        <pre><span class="cm">-- Entre 20 e 25 anos</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> idade <span class="kw">BETWEEN</span> <span class="num">20</span> <span class="kw">AND</span> <span class="num">25</span>;
+
+<span class="cm">-- Cidades específicas (lista)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> cidade <span class="kw">IN</span> (
+  <span class="str">'Belo Horizonte'</span>,
+  <span class="str">'Contagem'</span>,
+  <span class="str">'Ibirité'</span>
+);
+
+<span class="cm">-- Nomes que começam com A</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> nome <span class="kw">LIKE</span> <span class="str">'A%'</span>;
+
+<span class="cm">-- Nomes que contêm "Silva"</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos
+<span class="kw">WHERE</span> nome <span class="kw">LIKE</span> <span class="str">'%Silva%'</span>;</pre>
+      </div>
+    </div>
+
+    <div class="tbl-wrap" style="margin-top:1rem;">
+      <table>
+        <thead><tr><th>Operador</th><th>Significado</th><th>Exemplo</th></tr></thead>
+        <tbody>
+          <tr><td><code>=</code></td><td class="muted">Igual a</td><td class="muted"><code>cidade = 'Ibirité'</code></td></tr>
+          <tr><td><code>&gt;=</code></td><td class="muted">Maior ou igual</td><td class="muted"><code>nota_final >= 7.00</code></td></tr>
+          <tr><td><code>BETWEEN</code></td><td class="muted">Entre dois valores</td><td class="muted"><code>idade BETWEEN 18 AND 30</code></td></tr>
+          <tr><td><code>IN</code></td><td class="muted">Na lista de valores</td><td class="muted"><code>cidade IN ('BH','Contagem')</code></td></tr>
+          <tr><td><code>LIKE</code></td><td class="muted">Padrão de texto</td><td class="muted"><code>nome LIKE 'A%'</code> (começa com A)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 12 — UPDATE E DELETE (SEGURO E PERIGOSO)
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="12">
+  <div class="slide-inner">
+    <div class="slide-label">Atualizando e Excluindo</div>
+    <h2 class="slide-title">UPDATE e DELETE — o poder e o perigo do WHERE</h2>
+
+    <div class="compare" style="margin-bottom:1rem;">
+      <div class="side good">
+        <div class="side-head">✅ JEITO SEGURO</div>
+        <div class="code-wrap">
+          <pre><span class="cm">-- Atualizar só o aluno id=2</span>
+<span class="kw">UPDATE</span> alunos
+<span class="kw">SET</span> cidade = <span class="str">'Ibirité'</span>
+<span class="kw">WHERE</span> id = <span class="num">2</span>;
+
+<span class="cm">-- Atualizar duas colunas de id=1</span>
+<span class="kw">UPDATE</span> alunos
+<span class="kw">SET</span>
+  email      = <span class="str">'novo@email.com'</span>,
+  nota_final = <span class="num">9.50</span>
+<span class="kw">WHERE</span> id = <span class="num">1</span>;
+
+<span class="cm">-- Excluir só o aluno id=4</span>
+<span class="kw">DELETE FROM</span> alunos
+<span class="kw">WHERE</span> id = <span class="num">4</span>;</pre>
+        </div>
+      </div>
+      <div class="side bad">
+        <div class="side-head">🚨 PERIGO SEM WHERE</div>
+        <div class="code-wrap">
+          <pre><span class="cm">-- ❌ Muda cidade de TODOS os alunos!</span>
+<span class="kw">UPDATE</span> alunos
+<span class="kw">SET</span> cidade = <span class="str">'Ibirité'</span>;
+
+
+
+
+<span class="cm">-- ❌ Apaga TODOS os registros!</span>
+<span class="kw">DELETE FROM</span> alunos;
+
+
+
+
+<span class="cm">-- Sem backup = sem volta.</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      <span class="callout-icon">✅</span>
+      <div class="body">
+        <strong>Boa prática antes de qualquer UPDATE ou DELETE:</strong><br>
+        Primeiro execute o <code style="font-family:var(--font-code);font-size:.82em;">SELECT</code> com o mesmo <code style="font-family:var(--font-code);font-size:.82em;">WHERE</code> para ver quais registros serão afetados. Só depois execute o UPDATE ou DELETE.
+        <br><br>
+        <code style="font-family:var(--font-code);font-size:.82em;">SELECT * FROM alunos WHERE id = 4; &nbsp;-- confirme o registro</code><br>
+        <code style="font-family:var(--font-code);font-size:.82em;">DELETE FROM alunos WHERE id = 4;  &nbsp;-- aí sim, exclua</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 13 — DROP / TRUNCATE
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="13">
+  <div class="slide-inner">
+    <div class="slide-label">Comandos Destrutivos</div>
+    <h2 class="slide-title">TRUNCATE, DROP TABLE e DROP DATABASE</h2>
+
+    <div class="tbl-wrap" style="margin-bottom:1rem;">
+      <table>
+        <thead><tr><th>Comando</th><th>O que faz</th><th>Mantém estrutura?</th><th>Segurança</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>DELETE FROM tabela</code></td>
+            <td class="muted">Remove registros selecionados</td>
+            <td class="muted">✅ Sim</td>
+            <td><span class="badge badge-green">Seguro com WHERE</span></td>
+          </tr>
+          <tr>
+            <td><code>TRUNCATE TABLE tabela</code></td>
+            <td class="muted">Remove todos os registros e reinicia AUTO_INCREMENT</td>
+            <td class="muted">✅ Sim</td>
+            <td><span class="badge badge-warn">Irreversível</span></td>
+          </tr>
+          <tr>
+            <td><code>DROP TABLE tabela</code></td>
+            <td class="muted">Apaga a tabela inteira (estrutura + dados)</td>
+            <td class="muted">❌ Não</td>
+            <td><span class="badge badge-red">Destrutivo</span></td>
+          </tr>
+          <tr>
+            <td><code>DROP DATABASE db</code></td>
+            <td class="muted">Apaga o banco inteiro (todas as tabelas)</td>
+            <td class="muted">❌ Não</td>
+            <td><span class="badge badge-red">Extremo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code-wrap" style="margin-bottom:1rem;">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">SQL — ambiente de teste apenas</span>
+      </div>
+      <pre><span class="cm">-- Limpar tabela mantendo estrutura</span>
+<span class="kw">TRUNCATE TABLE</span> alunos;
+
+<span class="cm">-- Excluir tabela completamente</span>
+<span class="kw">DROP TABLE</span> alunos;
+
+<span class="cm">-- Excluir banco de dados completo</span>
+<span class="kw">DROP DATABASE</span> escola_db;</pre>
+    </div>
+
+    <div class="callout danger">
+      <span class="callout-icon">🚨</span>
+      <div class="body"><strong>Em ambiente de produção:</strong> DROP e TRUNCATE causam perda definitiva de dados. Sempre faça backup antes. Em aula, usamos esses comandos porque é um ambiente de prática — o objetivo é conhecer, não usar sem responsabilidade.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 14 — SCRIPT COMPLETO
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="14">
+  <div class="slide-inner">
+    <div class="slide-label">Script Completo</div>
+    <h2 class="slide-title">Tudo junto — script da aula para rodar no Workbench</h2>
+
+    <div class="code-wrap">
+      <div class="code-header">
+        <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+        <span class="code-lang">aula_dba.sql — script completo</span>
+      </div>
+      <pre><span class="kw">CREATE DATABASE</span> escola_db;
+<span class="kw">USE</span> escola_db;
+
+<span class="kw">CREATE TABLE</span> alunos (
+  id            <span class="type">INT</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  nome          <span class="type">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+  email         <span class="type">VARCHAR</span>(<span class="num">150</span>),
+  idade         <span class="type">INT</span>,
+  sexo          <span class="type">CHAR</span>(<span class="num">1</span>),
+  cidade        <span class="type">VARCHAR</span>(<span class="num">80</span>),
+  nota_final    <span class="type">DECIMAL</span>(<span class="num">5</span>,<span class="num">2</span>),
+  ativo         <span class="type">BOOLEAN</span> <span class="kw">DEFAULT</span> <span class="kw">TRUE</span>,
+  data_cadastro <span class="type">DATETIME</span> <span class="kw">DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>
+);
+
+<span class="kw">INSERT INTO</span> alunos (nome, email, idade, sexo, cidade, nota_final) <span class="kw">VALUES</span>
+  (<span class="str">'Ana Souza'</span>,      <span class="str">'ana@email.com'</span>,      <span class="num">20</span>, <span class="str">'F'</span>, <span class="str">'Belo Horizonte'</span>, <span class="num">8.50</span>),
+  (<span class="str">'Carlos Lima'</span>,    <span class="str">'carlos@email.com'</span>,   <span class="num">23</span>, <span class="str">'M'</span>, <span class="str">'Contagem'</span>,       <span class="num">7.80</span>),
+  (<span class="str">'Mariana Alves'</span>,  <span class="str">'mariana@email.com'</span>,  <span class="num">19</span>, <span class="str">'F'</span>, <span class="str">'Ibirité'</span>,        <span class="num">9.20</span>),
+  (<span class="str">'João Pereira'</span>,   <span class="str">'joao@email.com'</span>,     <span class="num">25</span>, <span class="str">'M'</span>, <span class="str">'Betim'</span>,          <span class="num">6.75</span>),
+  (<span class="str">'Fernanda Costa'</span>, <span class="str">'fernanda@email.com'</span>, <span class="num">22</span>, <span class="str">'F'</span>, <span class="str">'Belo Horizonte'</span>, <span class="num">8.90</span>);
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos <span class="kw">WHERE</span> cidade = <span class="str">'Belo Horizonte'</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos <span class="kw">WHERE</span> nota_final >= <span class="num">8.00</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos <span class="kw">WHERE</span> idade <span class="kw">BETWEEN</span> <span class="num">20</span> <span class="kw">AND</span> <span class="num">25</span>;
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos <span class="kw">ORDER BY</span> nota_final <span class="kw">DESC</span>;
+
+<span class="kw">UPDATE</span> alunos <span class="kw">SET</span> nota_final = <span class="num">9.00</span> <span class="kw">WHERE</span> id = <span class="num">2</span>;
+<span class="kw">UPDATE</span> alunos <span class="kw">SET</span> ativo = <span class="kw">FALSE</span> <span class="kw">WHERE</span> nota_final < <span class="num">7.00</span>;
+<span class="kw">DELETE FROM</span> alunos <span class="kw">WHERE</span> id = <span class="num">4</span>;
+
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> alunos; <span class="cm">-- conferir resultado final</span></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 15 — EXERCÍCIO
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="15" id="exercicio">
+  <div class="slide-inner">
+    <div class="slide-label">Exercício Final</div>
+    <h2 class="slide-title">Agora é com vocês — banco <span style="color:var(--accent)">empresa_db</span></h2>
+    <p style="margin-bottom:1rem;">Criem o banco, a tabela e executem todas as atividades abaixo no MySQL Workbench.</p>
+
+    <div class="grid-2" style="margin-bottom:1rem;">
+      <div class="code-wrap">
+        <div class="code-header">
+          <div class="code-dots"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+          <span class="code-lang">Script base — rodar primeiro</span>
+        </div>
+        <pre><span class="kw">CREATE DATABASE</span> empresa_db;
+<span class="kw">USE</span> empresa_db;
+
+<span class="kw">CREATE TABLE</span> funcionarios (
+  id            <span class="type">INT</span> <span class="kw">AUTO_INCREMENT PRIMARY KEY</span>,
+  nome          <span class="type">VARCHAR</span>(<span class="num">100</span>) <span class="kw">NOT NULL</span>,
+  cargo         <span class="type">VARCHAR</span>(<span class="num">80</span>),
+  salario       <span class="type">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+  idade         <span class="type">INT</span>,
+  cidade        <span class="type">VARCHAR</span>(<span class="num">80</span>),
+  ativo         <span class="type">BOOLEAN</span> <span class="kw">DEFAULT</span> <span class="kw">TRUE</span>,
+  data_admissao <span class="type">DATE</span>
+);
+
+<span class="kw">INSERT INTO</span> funcionarios
+  (nome, cargo, salario, idade, cidade, ativo, data_admissao)
+<span class="kw">VALUES</span>
+  (<span class="str">'Pedro Martins'</span>,    <span class="str">'Analista de Sistemas'</span>,    <span class="num">4500.00</span>, <span class="num">29</span>, <span class="str">'Belo Horizonte'</span>, <span class="kw">TRUE</span>, <span class="str">'2023-02-10'</span>),
+  (<span class="str">'Juliana Rocha'</span>,    <span class="str">'DBA Júnior'</span>,              <span class="num">3800.00</span>, <span class="num">26</span>, <span class="str">'Contagem'</span>,       <span class="kw">TRUE</span>, <span class="str">'2024-05-15'</span>),
+  (<span class="str">'Rafael Gomes'</span>,     <span class="str">'Suporte Técnico'</span>,         <span class="num">2500.00</span>, <span class="num">22</span>, <span class="str">'Ibirité'</span>,        <span class="kw">TRUE</span>, <span class="str">'2025-01-20'</span>),
+  (<span class="str">'Camila Fernandes'</span>, <span class="str">'Gerente de Projetos'</span>,     <span class="num">7500.00</span>, <span class="num">35</span>, <span class="str">'Belo Horizonte'</span>, <span class="kw">TRUE</span>, <span class="str">'2022-08-01'</span>),
+  (<span class="str">'Lucas Almeida'</span>,    <span class="str">'Desenvolvedor Back-end'</span>, <span class="num">5200.00</span>, <span class="num">31</span>, <span class="str">'Betim'</span>,          <span class="kw">TRUE</span>, <span class="str">'2021-11-25'</span>);</pre>
+      </div>
+      <div>
+        <div class="quiz-list">
+          <div class="quiz-q"><span class="quiz-n">01</span><span>Consultar todos os funcionários.</span></div>
+          <div class="quiz-q"><span class="quiz-n">02</span><span>Consultar apenas nome, cargo e salário.</span></div>
+          <div class="quiz-q"><span class="quiz-n">03</span><span>Buscar funcionários com salário maior que R$ 3.000,00.</span></div>
+          <div class="quiz-q"><span class="quiz-n">04</span><span>Buscar funcionários de Belo Horizonte.</span></div>
+          <div class="quiz-q"><span class="quiz-n">05</span><span>Atualizar o salário do funcionário com <span class="inline-code">id = 2</span> para R$ 4.000,00.</span></div>
+          <div class="quiz-q"><span class="quiz-n">06</span><span>Inativar o funcionário com <span class="inline-code">id = 3</span>.</span></div>
+          <div class="quiz-q"><span class="quiz-n">07</span><span>Excluir o funcionário com <span class="inline-code">id = 5</span>.</span></div>
+          <div class="quiz-q"><span class="quiz-n">08</span><span>Listar funcionários ordenados do maior salário para o menor.</span></div>
+          <div class="quiz-q"><span class="quiz-n">09</span><span>Conferir a tabela final após todas as alterações.</span></div>
+          <div class="quiz-q"><span class="quiz-n">10</span><span>Excluir tabela e banco (ambiente de teste).</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 16 — FECHAMENTO
+═══════════════════════════════════════════════════════════════ -->
+<section class="slide" data-num="16" style="background:radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,212,255,.07), transparent);">
+  <div class="slide-inner" style="text-align:center; max-width:720px;">
+    <div class="slide-label">Conclusão</div>
+    <h2 class="slide-title" style="font-size:clamp(1.6rem,3.5vw,2.4rem);">O bom DBA não executa comandos no automático.</h2>
+    <p style="font-size:1rem; max-width:560px; margin:1rem auto 2rem;">Ele entende o impacto de cada tipo de dado, de cada filtro e de cada alteração — <em>antes</em> de apertar Enter.</p>
+
+    <div class="grid-3">
+      <div class="card accent1" style="text-align:left;">
+        <span class="card-icon">📦</span>
+        <h3>Parte I</h3>
+        <p>Tipos de dados: CHAR, VARCHAR, INT, DECIMAL, DATE, BOOLEAN e outros.</p>
+      </div>
+      <div class="card accent3" style="text-align:left;">
+        <span class="card-icon">⚡</span>
+        <h3>Parte II</h3>
+        <p>Prática SQL: CREATE, INSERT, SELECT, WHERE, UPDATE e DELETE com segurança.</p>
+      </div>
+      <div class="card accent2" style="text-align:left;">
+        <span class="card-icon">🎯</span>
+        <h3>Regra de ouro</h3>
+        <p>Sempre use WHERE em UPDATE e DELETE. Primeiro SELECT, depois ação.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem; color:var(--muted); font-family:var(--font-code); font-size:.75rem;">
+      PRONATEC / FIC &nbsp;·&nbsp; Administrador de Banco de Dados &nbsp;·&nbsp; MySQL
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  Produzido para <strong>PRONATEC / FIC — Administrador de Banco de Dados</strong><br>
+  Tema: Tipos de Dados e Comandos SQL Básicos no MySQL
+</footer>
+
+<script>
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const total = document.body.scrollHeight - window.innerHeight;
+    const pct   = total > 0 ? (window.scrollY / total) * 100 : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    // slide counter
+    const slides = document.querySelectorAll('.slide[data-num]');
+    let current = 0;
+    slides.forEach((s, i) => {
+      const rect = s.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.5) current = i + 1;
+    });
+    const numbered = [...slides].filter(s => s.dataset.num && s.dataset.num !== '');
+    const numIdx   = numbered.indexOf([...slides].filter(s=>s.dataset.num && s.dataset.num!=='')[current - 1] || numbered[0]);
+    document.getElementById('slideInfo').textContent =
+      `Slide ${Math.min(current, numbered.length)} / ${numbered.length}`;
+  });
+
+  // Smooth scroll for nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))
+              ?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
